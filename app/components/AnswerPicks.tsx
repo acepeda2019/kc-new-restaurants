@@ -1,12 +1,13 @@
 import { PlaceName } from "@/components/PlaceName";
+import { VisitTimeline } from "@/components/VisitTimeline";
 import type { AnswerPick } from "@/lib/ask";
 import type { Opening } from "@/lib/data";
-import type { Fact } from "@/lib/format";
+import type { Fact, timelineDots } from "@/lib/format";
 
 /** Where a picked place is, for its name button (food trucks and ungeocoded places get a note instead). */
 export type PickPlace = Pick<Opening, "name" | "category" | "latitude" | "longitude">;
-/** What a card shows besides Claude's blurb, all from our data: where it is (street and city) and facts. */
-export type PickCard = { place: PickPlace; where: string; facts: Fact[] };
+/** What a card shows besides Claude's blurb, all from our data: where it is (street and city), facts and, with two visits or more, a visit timeline. */
+export type PickCard = { place: PickPlace; where: string; facts: Fact[]; timeline?: ReturnType<typeof timelineDots> };
 
 type Props = {
   picks: AnswerPick[];
@@ -63,6 +64,7 @@ export function AnswerPicks({ picks, cards, tried, onToggleTried, onShow, focuse
                   ))}
                 </ul>
               )}
+              {card?.timeline && <VisitTimeline timeline={card.timeline} />}
               <p className="why">{p.blurb}</p>
             </div>
           </li>

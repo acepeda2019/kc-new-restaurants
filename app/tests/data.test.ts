@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { loadData } from "@/lib/data";
+import { forBrowser, loadData } from "@/lib/data";
 
 const DATA_DIR = path.join(__dirname, "..", "data");
 const SAMPLE_DIR = path.join(DATA_DIR, "sample");
@@ -159,5 +159,17 @@ describe("sample Opening soon", () => {
       expect(o.why).toMatch(/licence on /);
       expect(Object.keys(o).some((k) => k.includes("licensee"))).toBe(false); // owner decision
     }
+  });
+});
+
+describe("forBrowser", () => {
+  it("keeps every visit's date, result and points but drops its violations", () => {
+    const [o] = loadData(sampleOnlyDir()).openings.filter((x) => x.inspection_history.some((v) => v.violations.length));
+    const b = forBrowser(o);
+    const visit = (v: { date: string; type: string; result: string | null; score: number | null; red_points: number }) =>
+      [v.date, v.type, v.result, v.score, v.red_points];
+    expect(b.inspection_history.map(visit)).toEqual(o.inspection_history.map(visit));
+    expect(b.inspection_history.every((v) => v.violations.length === 0)).toBe(true);
+    expect(o.inspection_history.some((v) => v.violations.length)).toBe(true); // the original is untouched
   });
 });

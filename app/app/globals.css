@@ -1050,6 +1050,92 @@ button.link {
   border: 1px solid transparent;
 }
 
+/* Visit timeline on an answer card: date above each dot, points below, a line through the dots. */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  margin: 8px 0 4px;
+}
+
+.timeline ol {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline ol li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* Each visit draws the line to the next dot's centre, so it starts and ends on a dot. */
+.timeline ol li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(0.7rem * 1.4 + 3px + 5px); /* date line, gap, half the dot */
+  left: 50%;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.timeline-date {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.timeline-dot {
+  position: relative; /* above the line */
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+.timeline li.good .timeline-dot {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.timeline li.warn .timeline-dot {
+  border-color: #ff8a3d;
+  background: #ff8a3d;
+}
+
+.timeline-points {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline li.warn .timeline-points {
+  color: #ff8a3d;
+}
+
+.timeline-earlier {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
 .answer-picks button.tried {
   width: auto;
   min-height: 30px;
