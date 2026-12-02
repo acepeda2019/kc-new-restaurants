@@ -24,7 +24,7 @@ export function MapCard({ card, onAsk }: Props) {
                 strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
               </svg>
-              Ask about it
+              Ask
             </span>
             <span className="sr-only">: ask how it is doing</span>
           </button>
