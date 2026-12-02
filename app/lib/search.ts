@@ -8,6 +8,8 @@ import { haversineMi, rankOpeningSoon, type LatLon } from "@/lib/rank";
 
 /** Places returned to Claude per search: enough to pick 5 cards from, small enough to stay cheap. */
 export const MAX_TOOL_PLACES = 20;
+/** A search this small is about a named place or two: its rows carry every visit (`toRow`'s `detail`). */
+export const DETAIL_MAX_PLACES = 3;
 
 export const CATEGORIES = ["restaurant", "cafe_bakery_dessert", "food_hall_stall", "food_truck"] as const;
 
@@ -29,7 +31,7 @@ type Row = Record<string, unknown>;
 export type FindResult = {
   /** Exact number of open places matching every filter. */
   count: number;
-  /** Up to MAX_TOOL_PLACES of them: nearest first once the visitor is located, else newest first. */
+  /** Up to MAX_TOOL_PLACES of them: nearest first once the visitor is located, else newest first. With DETAIL_MAX_PLACES or fewer, each carries every visit. */
   places: Row[];
   /** Exact number of matching Opening soon places (0 unless include_opening_soon). */
   opening_soon_count: number;
@@ -46,8 +48,9 @@ const sameCity = (value: string | null | undefined, wanted: string | null) => !w
 
 /**
  * Filters all openings (and, if asked, all Opening soon places) and counts them. `toRow` shapes
- * each place for Claude (the same fields as the DATA block). Tried places are counted but
- * flagged, so "how many" stays true while answers can still skip them.
+ * each place for Claude; `detail` is true when DETAIL_MAX_PLACES or fewer match, so a question
+ * about one place gets its whole visit history. Tried places are counted but flagged, so
+ * "how many" stays true while answers can still skip them.
  */
 export function findOpenings(
   input: FindInput,
@@ -56,7 +59,7 @@ export function findOpenings(
     openingSoon: OpeningSoon[];
     here?: LatLon;
     tried: Set<string>;
-    toRow: (o: Opening & { distanceMi?: number }) => Row;
+    toRow: (o: Opening & { distanceMi?: number }, detail: boolean) => Row;
   },
 ): FindResult {
   const { openings, openingSoon, here, tried } = data;
@@ -95,7 +98,9 @@ export function findOpenings(
 
   const result: FindResult = {
     count: open.length,
-    places: open.slice(0, MAX_TOOL_PLACES).map((o) => ({ ...data.toRow(o), tried: tried.has(o.restaurant_id) })),
+    places: open
+      .slice(0, MAX_TOOL_PLACES)
+      .map((o) => ({ ...data.toRow(o, open.length <= DETAIL_MAX_PLACES), tried: tried.has(o.restaurant_id) })),
     opening_soon_count: soon.length,
     opening_soon: soon.slice(0, MAX_TOOL_PLACES).map((s) => ({
       id: s.notice_id,

@@ -307,5 +307,89 @@
       ],
       "search": null
     }
+  },
+  {
+    "id": "place-wait-improving",
+    "question": "How is Masthi Bar and Grill doing?",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "cooling[\\s\\S]*\\bwait\\b|\\bwait\\b[\\s\\S]*cooling"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "fine to go|good to go"
+      ]
+    }
+  },
+  {
+    "id": "place-go",
+    "question": "Should I go to Mikiya Wagyu Shabu House or wait?",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "passed"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "\\bwait (until|for)\\b"
+      ]
+    }
+  },
+  {
+    "id": "place-wait",
+    "question": "How is Lenox doing?",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "\\bwait\\b"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "fine to go|good to go"
+      ]
+    }
+  },
+  {
+    "id": "place-not-scored",
+    "question": "How is Koshari doing?",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "(not|n'?t) (been |yet )*scored|educational"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "\\bclean\\b|fine to go|good to go"
+      ]
+    }
+  },
+  {
+    "id": "place-real-wrong",
+    "question": "Whats wrong with arbor cafe",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "room.temperature|time as a control"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "fine to go|good to go"
+      ]
+    }
+  },
+  {
+    "id": "place-real-about",
+    "question": "Tell me about crespella",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "passed"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "\\bwait (until|for)\\b"
+      ]
+    }
   }
 ]

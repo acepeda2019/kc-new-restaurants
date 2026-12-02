@@ -22,6 +22,22 @@ export const KNOWN_SCHEMA_VERSIONS = [2]; // 2 added opening_soon.json (SAN-48)
 
 export type RedViolation = { date: string; description: string; points: number };
 
+/** One violation on a visit: RED (critical) or BLUE, its points, the county's text and a plain theme (null if the code is unmapped). */
+export type VisitViolation = { type: "RED" | "BLUE"; points: number; theme: string | null; description: string };
+
+/** One county visit (mart_new_openings.inspection_history), oldest first. Educational visits and "Complete" results aren't scored. */
+export type InspectionVisit = {
+  date: string;
+  type: string;
+  result: string | null;
+  score: number | null;
+  red_points: number;
+  violations: VisitViolation[];
+};
+
+/** Go or wait, decided by code (the mart) from the latest scored visit; ARCHITECTURE.md §5. */
+export type VisitVerdict = "go" | "wait_improving" | "wait" | "not_scored_yet";
+
 /** One row of mart_new_openings: a restaurant that just opened. Dates are ISO strings. */
 export type Opening = {
   restaurant_id: string; // KC business_id
@@ -49,6 +65,8 @@ export type Opening = {
   latest_inspection_score: number | null;
   latest_red_points: number;
   red_violations: RedViolation[]; // up to 5, newest first
+  inspection_history: InspectionVisit[]; // every county visit, oldest first
+  visit_verdict: VisitVerdict;
   freshness: number;
   safety: number;
   score: number; // 0–100
@@ -119,7 +137,7 @@ const OPENING_KEYS: (keyof Opening)[] = [
   "first_inspection_date", "days_open", "first_inspection_type", "first_inspection_result",
   "first_inspection_red_points", "first_inspection_score", "latest_inspection_date",
   "latest_inspection_result", "latest_inspection_score", "latest_red_points",
-  "red_violations", "freshness", "safety", "score", "rank", "why", "source", "confidence",
+  "red_violations", "inspection_history", "visit_verdict", "freshness", "safety", "score", "rank", "why", "source", "confidence",
   "classification_reason",
 ];
 const METRICS_KEYS: (keyof Metrics)[] = [

@@ -23,6 +23,17 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-13",
+    "type": "Educational Inspection",
+    "result": "Complete",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "not_scored_yet",
   "freshness": 0.912,
   "safety": 1.0,
   "score": 94.7,
@@ -56,6 +67,17 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-13",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.912,
   "safety": 1.0,
   "score": 94.7,
@@ -89,6 +111,17 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-12",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.891,
   "safety": 1.0,
   "score": 93.5,
@@ -122,6 +155,17 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-10",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.851,
   "safety": 1.0,
   "score": 91.0,
@@ -130,6 +174,50 @@
   "source": "claude",
   "confidence": 0.95,
   "classification_reason": "Sushi restaurant; no prior business at this unit in the past year."
+ },
+ {
+  "restaurant_id": "PFE-PR-501876",
+  "name": "Doris Social",
+  "address": "309 3RD AVE S",
+  "city": "SEATTLE",
+  "zip5": "98104",
+  "latitude": 47.599745244793,
+  "longitude": -122.330360441089,
+  "geocode_match_status": "Match",
+  "category": "restaurant",
+  "opening_type": "new_opening",
+  "replaces_name": null,
+  "likely_cuisine": null,
+  "first_inspection_date": "2026-11-10",
+  "days_open": 7,
+  "first_inspection_type": "Routine Inspection/Field Review",
+  "first_inspection_result": "Satisfactory",
+  "first_inspection_red_points": 0,
+  "first_inspection_score": 0.0,
+  "latest_inspection_date": "2026-11-10",
+  "latest_inspection_result": "Satisfactory",
+  "latest_inspection_score": 0.0,
+  "latest_red_points": 0,
+  "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-10",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
+  "freshness": 0.851,
+  "safety": 1.0,
+  "score": 91.0,
+  "rank": 5,
+  "why": "First inspected Nov 10; clean first inspection",
+  "source": "claude",
+  "confidence": 0.7,
+  "classification_reason": "Name suggests a bar or social club; unclear whether it serves food."
  },
  {
   "restaurant_id": "PFE-PR-503645",
@@ -155,10 +243,21 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-10",
+    "type": "Educational Inspection",
+    "result": "Complete",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "not_scored_yet",
   "freshness": 0.851,
   "safety": 1.0,
   "score": 91.0,
-  "rank": 5,
+  "rank": 6,
   "why": "First inspected Nov 10; first visit was educational (not scored)",
   "source": "claude",
   "confidence": 0.95,
@@ -188,10 +287,28 @@
   "latest_inspection_score": 5.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-10",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 5.0,
+    "red_points": 0,
+    "violations": [
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "labelling and date marking",
+      "description": "3100 - Food properly labeled; proper date marking"
+     }
+    ]
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.851,
   "safety": 1.0,
   "score": 91.0,
-  "rank": 6,
+  "rank": 7,
   "why": "First inspected Nov 10; clean first inspection",
   "source": "claude",
   "confidence": 0.85,
@@ -221,10 +338,21 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-06",
+    "type": "Educational Inspection",
+    "result": "Complete",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "not_scored_yet",
   "freshness": 0.776,
   "safety": 1.0,
   "score": 86.5,
-  "rank": 7,
+  "rank": 8,
   "why": "First inspected Nov 6; first visit was educational (not scored)",
   "source": "claude",
   "confidence": 0.85,
@@ -254,10 +382,28 @@
   "latest_inspection_score": 5.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-11-04",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 5.0,
+    "red_points": 0,
+    "violations": [
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "cleaning and sanitizing",
+      "description": "3400 - Wiping cloths properly used, stored; sanitizer concentration"
+     }
+    ]
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.741,
   "safety": 1.0,
   "score": 84.4,
-  "rank": 8,
+  "rank": 9,
   "why": "First inspected Nov 4; clean first inspection",
   "source": "claude",
   "confidence": 0.95,
@@ -293,10 +439,34 @@
     "points": 5
    }
   ],
+  "inspection_history": [
+   {
+    "date": "2026-11-02",
+    "type": "Routine Inspection/Field Review",
+    "result": "Unsatisfactory",
+    "score": 10.0,
+    "red_points": 5,
+    "violations": [
+     {
+      "type": "RED",
+      "points": 5,
+      "theme": "cooking and reheating",
+      "description": "1500 - Proper preparation of raw shell eggs"
+     },
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "cleaning and sanitizing",
+      "description": "4200 - Food-contact surfaces maintained, cleaned, sanitized"
+     }
+    ]
+   }
+  ],
+  "visit_verdict": "wait",
   "freshness": 0.707,
   "safety": 0.9,
   "score": 78.4,
-  "rank": 9,
+  "rank": 10,
   "why": "First inspected Nov 2; 5 red points at first inspection; replaces LITTLE CAESARS",
   "source": "claude",
   "confidence": 0.85,
@@ -326,10 +496,21 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-10-14",
+    "type": "Educational Inspection",
+    "result": "Complete",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "not_scored_yet",
   "freshness": 0.456,
   "safety": 1.0,
   "score": 67.4,
-  "rank": 10,
+  "rank": 11,
   "why": "First inspected Oct 14; first visit was educational (not scored)",
   "source": "claude",
   "confidence": 0.9,
@@ -359,10 +540,21 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-10-02",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.345,
   "safety": 1.0,
   "score": 60.7,
-  "rank": 11,
+  "rank": 12,
   "why": "First inspected Oct 2; clean first inspection",
   "source": "claude",
   "confidence": 0.9,
@@ -413,10 +605,76 @@
     "points": 10
    }
   ],
+  "inspection_history": [
+   {
+    "date": "2026-11-12",
+    "type": "Routine Inspection/Field Review",
+    "result": "Unsatisfactory",
+    "score": 93.0,
+    "red_points": 70,
+    "violations": [
+     {
+      "type": "RED",
+      "points": 25,
+      "theme": "handwashing",
+      "description": "0400 - Hands washed as required"
+     },
+     {
+      "type": "RED",
+      "points": 25,
+      "theme": "room-temperature storage",
+      "description": "1900 - No room temperature storage; proper use of time as a control, procedures available"
+     },
+     {
+      "type": "RED",
+      "points": 10,
+      "theme": "unsafe or contaminated food",
+      "description": "1100 - Proper disposition of returned, unsafe, or contaminated food; proper date marking procedures for food at high risk for Listeria"
+     },
+     {
+      "type": "RED",
+      "points": 10,
+      "theme": "cold holding",
+      "description": "2110 - Proper cold holding temperatures; greater than 45 degrees Fahrenheit (F) (7 degrees Celsius (C))"
+     },
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "labelling and date marking",
+      "description": "3100 - Food properly labeled; proper date marking"
+     },
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "pests or open entry",
+      "description": "3200 - Insects, rodents, animals not present; entrance controlled"
+     },
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "cleaning and sanitizing",
+      "description": "3400 - Wiping cloths properly used, stored; sanitizer concentration"
+     },
+     {
+      "type": "BLUE",
+      "points": 5,
+      "theme": "cleaning and sanitizing",
+      "description": "4100 - Warewashing facilities properly installed, maintained, used; sanitizer concentration; test strips available and used"
+     },
+     {
+      "type": "BLUE",
+      "points": 3,
+      "theme": "food handling",
+      "description": "3000 - Proper thawing methods used"
+     }
+    ]
+   }
+  ],
+  "visit_verdict": "wait",
   "freshness": 0.891,
   "safety": 0.0,
   "score": 53.5,
-  "rank": 12,
+  "rank": 13,
   "why": "First inspected Nov 12; 70 red points at first inspection",
   "source": "claude",
   "confidence": 0.95,
@@ -446,10 +704,36 @@
   "latest_inspection_score": 3.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-09-10",
+    "type": "Educational Inspection",
+    "result": "Complete",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   },
+   {
+    "date": "2026-10-27",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 3.0,
+    "red_points": 0,
+    "violations": [
+     {
+      "type": "BLUE",
+      "points": 3,
+      "theme": "cleaning and sanitizing",
+      "description": "4300 - Nonfood-contact surfaces maintained and clean"
+     }
+    ]
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.208,
   "safety": 1.0,
   "score": 52.5,
-  "rank": 13,
+  "rank": 14,
   "why": "First inspected Sep 10; first visit was educational (not scored); replaces GREAT AMERICAN DINER & BAR",
   "source": "claude",
   "confidence": 0.9,
@@ -479,10 +763,21 @@
   "latest_inspection_score": 0.0,
   "latest_red_points": 0,
   "red_violations": [],
+  "inspection_history": [
+   {
+    "date": "2026-07-20",
+    "type": "Routine Inspection/Field Review",
+    "result": "Satisfactory",
+    "score": 0.0,
+    "red_points": 0,
+    "violations": []
+   }
+  ],
+  "visit_verdict": "go",
   "freshness": 0.063,
   "safety": 1.0,
   "score": 43.8,
-  "rank": 14,
+  "rank": 15,
   "why": "First inspected Jul 20; clean first inspection; replaces CANNOLO",
   "source": "claude",
   "confidence": 0.9,
