@@ -797,6 +797,55 @@ button.link {
   padding: 4px 10px;
 }
 
+/* A pin's popup card (MapCard): name (asks about it), street, facts, visit timeline. */
+.map-card h3 {
+  margin: 0 0 2px;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.map-card .where {
+  margin: 0;
+}
+
+.map-card .facts {
+  margin: 6px 0 2px;
+}
+
+button.map-card-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.map-card-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid rgba(212, 247, 90, 0.4);
+  border-radius: 999px;
+  color: var(--lime);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+button.map-card-ask:hover .map-card-hint,
+button.map-card-ask:focus-visible .map-card-hint {
+  background: rgba(212, 247, 90, 0.12);
+}
+
 .map-box .maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .map-box .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
 .map-box .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {

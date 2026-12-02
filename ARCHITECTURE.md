@@ -188,7 +188,7 @@ theme). `visit_verdict` is decided by code from the latest *scored* visit (educa
 aren't scored): Satisfactory → `go`; Unsatisfactory with a lower score than the scored visit
 before → `wait_improving`; Unsatisfactory otherwise → `wait`; no scored visit → `not_scored_yet`.
 The question bar reads both (§7): answers may advise going now or waiting, from this verdict
-only. Answer cards show the visits as a timeline (§7); map pins don't yet. The page sends the
+only. Answer cards and map pin cards show the visits as a timeline (§7). The page sends the
 browser every visit without its violations (`forBrowser` in `lib/data.ts`); only `/api/ask`
 reads those. Visits on the same day are ordered by the county's serial number.
 
@@ -281,7 +281,11 @@ near me). Named places with a pin are buttons that fly the map there.
   grey; you blue. After "Use my location" the map recenters on the visitor. A "reset view" button (top-right on desktop, bottom-right of the map on phones) returns to
   every pin, or to the visitor once located, and closes any popup (`homeView`). Clicking a
   place's name on a card or in the brief flies the map to its pin, opens its popup
-  (name · street, city · latest inspection, as text; hover shows name · city) and highlights the pin and the card; clicking the name again or
+  (`MapCard`, rendered by React into the popup so names stay text: name, street and city, the
+  same fact bubbles and visit timeline as an answer card; hover shows name · city) and highlights the pin and the card.
+  For an open place the card's name ("Ask about it") asks the question bar "How is <name> doing?" with its
+  `place_id` (§7), and on phones scrolls to the answer; on phones the card opens above its pin
+  and the map moves the pin near the bottom of its strip so the card fits; clicking the name again or
   pressing Escape clears it, and clicking a pin highlights its card. A tap counts for the nearest pin within 22px
   (`nearestPin`, `TAP_RADIUS_PX`), so small pins work with a finger. On desktop, hovering a
   pin shows its name. The camera pads around the floating panels so pins never land under

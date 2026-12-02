@@ -5,12 +5,16 @@
  * MapLibre is imported inside the effect, so the server render (and the static HTML) is just
  * the empty map layer behind the panels. Any MapLibre or style failure shows a short note
  * instead; the rest of the page never depends on the map. The legend is MapLegend.
- * A `focus` (a place's name was clicked, or its pin) highlights that pin and opens its popup;
- * from the lists it also moves the camera there.
+ * A `focus` (a place's name was clicked, or its pin) highlights that pin and opens its popup:
+ * a MapCard (facts and visit timeline, rendered by React into the popup, so names stay text,
+ * never HTML) whose name asks about the place. From the lists it also moves the camera there.
  */
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { PickCard } from "@/components/AnswerPicks";
+import { MapCard } from "@/components/MapCard";
 import { PIN_COLORS } from "@/components/MapLegend";
 import {
   TAP_RADIUS_PX, boundsOf, cameraTarget, homeView, nearestPin, popupText, type MapFocus, type PinProps, type Pins,
@@ -47,9 +51,13 @@ type Props = {
   onFocus: (id: string | null) => void;
   /** The map could not load; nothing can be shown on it from now on. */
   onUnavailable: () => void;
+  /** Pin id → what its popup card shows (the same cards as the answers). */
+  cards: ReadonlyMap<string, PickCard>;
+  /** The visitor tapped an open place's name in its popup: ask the question bar about it. */
+  onAskAbout: (id: string) => void;
 };
 
-export function OpeningsMap({ pins, focus, onFocus, onUnavailable }: Props) {
+export function OpeningsMap({ pins, focus, onFocus, onUnavailable, cards, onAskAbout }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const popupClass = useRef<typeof Popup | null>(null);
@@ -61,6 +69,8 @@ export function OpeningsMap({ pins, focus, onFocus, onUnavailable }: Props) {
   const latestOnUnavailable = useRef(onUnavailable);
   const lastCentered = useRef<[number, number] | null>(null);
   const [failed, setFailed] = useState(false);
+  // The open popup's element and pin, which React renders the MapCard into.
+  const [popupHost, setPopupHost] = useState<{ el: HTMLElement; id: string; open: boolean } | null>(null);
 
   // A new location moves the camera onto the visitor once; nothing else moves it.
   function recenter(map: MapLibreMap) {
@@ -93,20 +103,34 @@ export function OpeningsMap({ pins, focus, onFocus, onUnavailable }: Props) {
     focusPopup.current = null; // first, so its "close" below doesn't clear the new focus
     old?.remove();
     const pin = f && latestPins.current.features.find((p) => p.properties.id === f.id);
-    if (!f || !pin || !popupClass.current) return;
+    if (!f || !pin || !popupClass.current) {
+      setPopupHost(null);
+      return;
+    }
+    const floating = media(FLOATING);
+    // On phones the map is a short strip above the sheet: put the pin near its bottom edge so
+    // the card, opened above the pin, fits between it and the header pills.
+    const phonePadding = { top: Math.max(0, map.getContainer().clientHeight - 80), bottom: 0, left: 0, right: 0 };
     if (f.from === "list") {
-      const camera = { center: f.center, zoom: f.zoom, padding: viewPadding() };
+      const camera = { center: f.center, zoom: f.zoom, padding: floating ? viewPadding() : phonePadding };
       if (reducedMotion()) map.jumpTo(camera);
       else map.flyTo(camera);
-      if (!media(FLOATING)) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+      if (!floating) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+    } else if (!floating) {
+      map.easeTo({ center: f.center, padding: phonePadding, duration: reducedMotion() ? 0 : 400 });
     }
     // closeOnClick off: a click on another pin must replace this focus, not clear it.
-    const popup = new popupClass.current({ closeOnClick: false, focusAfterOpen: false, offset: 18 })
+    const el = document.createElement("div");
+    const popup = new popupClass.current({
+      closeOnClick: false, focusAfterOpen: false, offset: 18, maxWidth: "320px", ...(floating ? {} : { anchor: "bottom" as const }),
+    })
       .setLngLat(f.center)
-      .setText(popupText(pin.properties)); // a text node: names and reasons are data, never HTML
+      .setDOMContent(el);
+    setPopupHost({ el, id: f.id, open: pin.properties.kind !== "soon" });
     popup.on("close", () => {
       if (focusPopup.current !== popup) return; // replaced, not closed by the visitor
       focusPopup.current = null;
+      setPopupHost(null);
       latestOnFocus.current(null);
     });
     focusPopup.current = popup;
@@ -310,8 +334,14 @@ export function OpeningsMap({ pins, focus, onFocus, onUnavailable }: Props) {
     };
   }, []);
 
+  const popupCard = popupHost && cards.get(popupHost.id);
   return (
     <div className="map-layer">
+      {popupHost && popupCard &&
+        createPortal(
+          <MapCard card={popupCard} onAsk={popupHost.open ? () => onAskAbout(popupHost.id) : undefined} />,
+          popupHost.el,
+        )}
       {failed ? (
         <p className="pill map-unavailable" role="status">
           Map unavailable. The question bar still works.
