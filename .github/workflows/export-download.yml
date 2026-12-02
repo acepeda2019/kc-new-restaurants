@@ -1,0 +1,48 @@
+name: export-download
+
+# Fetch one dated app export from S3 as a short-lived workflow artifact, so the eval snapshot
+# (app/evals/snapshot) can be refreshed without local AWS credentials:
+#   gh workflow run export-download.yml -f prefix=exports/dt=YYYY-MM-DD/<run_id>/
+#   gh run download <run-id> -n export -D app/evals/snapshot
+# The repo is public, so the artifact is too (for 1 day). It holds the same files the
+# committed snapshot does; never point this at raw/.
+on:
+  workflow_dispatch:
+    inputs:
+      prefix:
+        description: "Export folder in the bucket, e.g. exports/dt=2026-12-01/20261202T031221Z-7a834551/"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC → the AWS role (no stored AWS keys)
+
+jobs:
+  download:
+    # The AWS role only trusts this repo's main branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-west-2
+
+      - name: Copy the export
+        env:
+          PREFIX: ${{ inputs.prefix }}
+          RAW_BUCKET: ${{ vars.RAW_BUCKET }}
+        run: |
+          case "$PREFIX" in
+            exports/dt=*/*/) ;;
+            *) echo "::error::prefix must look like exports/dt=YYYY-MM-DD/<run_id>/"; exit 1 ;;
+          esac
+          aws s3 cp "s3://${RAW_BUCKET}/${PREFIX}" export/ --recursive
+          ls -l export
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: export
+          path: export/
+          retention-days: 1
