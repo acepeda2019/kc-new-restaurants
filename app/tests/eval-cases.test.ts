@@ -25,11 +25,14 @@ describe("eval cases", () => {
     for (const c of cases) for (const k of Object.keys(c.expect.filters ?? {})) expect(known, c.id).toContain(k);
   });
 
-  it("finds places for every filtered case, except the one meant to find none", () => {
+  // The snapshot's run_date is 2026-12-01, so "this month" is one day and finds nothing.
+  const MEANT_TO_FIND_NONE = ["kirkland-week-zero", "mexican-month"];
+
+  it("finds places for every filtered case, except the ones meant to find none", () => {
     for (const c of cases.filter((x) => x.expect.filters)) {
       const r = search(c);
       const found = r.count + r.opening_soon_count;
-      if (c.id === "kirkland-week-zero") expect(found, c.id).toBe(0);
+      if (MEANT_TO_FIND_NONE.includes(c.id)) expect(found, c.id).toBe(0);
       else expect(found, c.id).toBeGreaterThan(0);
     }
   });

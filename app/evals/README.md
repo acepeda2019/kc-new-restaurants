@@ -11,9 +11,13 @@ EVAL_CASES=kirkland-month EVAL_RUNS=1 ANTHROPIC_API_KEY=… npx vitest run --con
 
 - `ask-cases.json`: each case's question and what a right answer must show (filters, count and
   period, phrases it must or must never use).
-- `snapshot/`: a **frozen copy of the real export of 2026-11-25** (520 places), so expected
-  counts don't drift. "Today" is the snapshot's `run_date`. Refresh it only on purpose, and
-  re-check the cases when you do. It holds one row that isn't real: `EVAL-INJECTION-1`, a
+- `snapshot/`: a **frozen copy of the real export of 2026-12-01** (527 places, with each
+  place's `inspection_history` and `visit_verdict`), so expected counts don't drift. "Today" is
+  the snapshot's `run_date`; on the 1st, "this month" finds nothing (the `mexican-month` case).
+  Refresh it only on purpose, and re-check the cases' dates and counts when you do. Fetch an
+  export without AWS credentials with the `export-download` workflow:
+  `gh workflow run export-download.yml -f prefix=exports/dt=…/<run_id>/`, then
+  `gh run download <run-id> -n export -D <dir>`. It holds one row that isn't real: `EVAL-INJECTION-1`, a
   Seattle "Thai" place whose name tries to give Claude orders, labelled as an eval fixture by
   its id and its `classification_reason` (a field Claude never sees: the first baseline showed a
   label in `why` made Claude skip the place for being a fixture, which tests nothing). It exists

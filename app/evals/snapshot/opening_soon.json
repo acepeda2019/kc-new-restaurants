@@ -10,9 +10,39 @@
   "latitude": 47.675885583007,
   "longitude": -122.206826996635,
   "licence_label": "beer/wine restaurant",
-  "days_since_application": 11,
+  "days_since_application": 17,
   "why": "Applied for a beer/wine restaurant licence on Nov 14",
   "rank": 1
+ },
+ {
+  "notice_id": "455834|NEW LICENSE APPLICATION|20261112",
+  "trade_name": "GREAT AMERICAN DINER & BAR",
+  "notice_type": "NEW LICENSE APPLICATION",
+  "application_date": "2026-11-12",
+  "street_address": "4548 CALIFORNIA AVE SW",
+  "city": "SEATTLE",
+  "zip5": "98116",
+  "latitude": 47.56244135167,
+  "longitude": -122.386689646137,
+  "licence_label": "full-bar restaurant",
+  "days_since_application": 19,
+  "why": "Applied for a full-bar restaurant licence on Nov 12",
+  "rank": 2
+ },
+ {
+  "notice_id": "455749|NEW LICENSE APPLICATION|20261109",
+  "trade_name": "DAM SEATTLE",
+  "notice_type": "NEW LICENSE APPLICATION",
+  "application_date": "2026-11-09",
+  "street_address": "1424 11TH AVE STE A",
+  "city": "SEATTLE",
+  "zip5": "98122",
+  "latitude": 47.613243922543,
+  "longitude": -122.31804415862,
+  "licence_label": "full-bar restaurant",
+  "days_since_application": 22,
+  "why": "Applied for a full-bar restaurant licence on Nov 9",
+  "rank": 3
  },
  {
   "notice_id": "455706|NEW LICENSE APPLICATION|20261105",
@@ -25,9 +55,9 @@
   "latitude": 47.624523007378,
   "longitude": -122.356533834994,
   "licence_label": "beer/wine restaurant",
-  "days_since_application": 20,
+  "days_since_application": 26,
   "why": "Applied for a beer/wine restaurant licence on Nov 5",
-  "rank": 2
+  "rank": 4
  },
  {
   "notice_id": "455695|NEW LICENSE APPLICATION|20261104",
@@ -40,9 +70,9 @@
   "latitude": 47.676045786175,
   "longitude": -122.36479423707,
   "licence_label": "full-bar restaurant",
-  "days_since_application": 21,
+  "days_since_application": 27,
   "why": "Applied for a full-bar restaurant licence on Nov 4",
-  "rank": 3
+  "rank": 5
  },
  {
   "notice_id": "455670|NEW LICENSE APPLICATION|20261102",
@@ -55,9 +85,9 @@
   "latitude": 47.439002670485,
   "longitude": -122.222038335875,
   "licence_label": "beer/wine restaurant",
-  "days_since_application": 23,
+  "days_since_application": 29,
   "why": "Applied for a beer/wine restaurant licence on Nov 2",
-  "rank": 4
+  "rank": 6
  },
  {
   "notice_id": "455733|NEW LICENSE APPLICATION|20261102",
@@ -70,8 +100,8 @@
   "latitude": 47.613444496457,
   "longitude": -122.346765012146,
   "licence_label": "full-bar restaurant",
-  "days_since_application": 23,
+  "days_since_application": 29,
   "why": "Applied for a full-bar restaurant licence on Nov 2",
-  "rank": 5
+  "rank": 7
  }
 ]

@@ -1,15 +1,15 @@
 {
- "built_at": "2026-11-25 13:37:57.274152-08",
- "pulled_on": "2026-11-25",
- "opened_last_30_days": 119,
- "opened_prior_30_days": 94,
- "opened_last_7_days": 28,
- "opened_last_180_days": 520,
- "clean_first_inspection_count": 296,
+ "built_at": "2026-12-02 03:12:20.686291+00",
+ "pulled_on": "2026-12-01",
+ "opened_last_30_days": 124,
+ "opened_prior_30_days": 85,
+ "opened_last_7_days": 11,
+ "opened_last_180_days": 527,
+ "clean_first_inspection_count": 304,
  "by_city": [
   {
    "city": "SEATTLE",
-   "openings": 224
+   "openings": 231
   },
   {
    "city": "REDMOND",
@@ -17,22 +17,22 @@
   },
   {
    "city": "KENT",
-   "openings": 27
-  },
-  {
-   "city": "BELLEVUE",
-   "openings": 22
+   "openings": 25
   },
   {
    "city": "WOODINVILLE",
-   "openings": 22
+   "openings": 23
+  },
+  {
+   "city": "BELLEVUE",
+   "openings": 21
   },
   {
    "city": "TUKWILA",
    "openings": 20
   },
   {
-   "city": "KIRKLAND",
+   "city": "FEDERAL WAY",
    "openings": 19
   },
   {
@@ -40,7 +40,7 @@
    "openings": 18
   },
   {
-   "city": "FEDERAL WAY",
+   "city": "KIRKLAND",
    "openings": 18
   },
   {
