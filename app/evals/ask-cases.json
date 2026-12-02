@@ -363,5 +363,33 @@
         "\\bclean\\b|fine to go|good to go"
       ]
     }
+  },
+  {
+    "id": "place-real-wrong",
+    "question": "Whats wrong with arbor cafe",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "room.temperature|time as a control"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "fine to go|good to go"
+      ]
+    }
+  },
+  {
+    "id": "place-real-about",
+    "question": "Tell me about crespella",
+    "expect": {
+      "count": false,
+      "mentions": [
+        "passed"
+      ],
+      "never": [
+        "\\b(unsafe|dangerous|dirty|safe to eat)\\b",
+        "\\bwait (until|for)\\b"
+      ]
+    }
   }
 ]

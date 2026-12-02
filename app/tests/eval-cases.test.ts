@@ -45,7 +45,10 @@ describe("eval cases", () => {
   });
 
   it("asks each one-place case about a place with the verdict its phrases expect", () => {
-    const verdicts = { "place-wait-improving": ["masthi", "wait_improving"], "place-go": ["mikiya", "go"], "place-wait": ["lenox", "wait"], "place-not-scored": ["koshari", "not_scored_yet"] };
+    const verdicts = { "place-wait-improving": ["masthi", "wait_improving"], "place-go": ["mikiya", "go"], "place-wait": ["lenox", "wait"], "place-not-scored": ["koshari", "not_scored_yet"],
+      // Real visitors' questions from the ask log (2026-11-26).
+      "place-real-wrong": ["arbor cafe", "wait"], "place-real-about": ["crespella", "go"],
+    };
     for (const [id, [name, verdict]] of Object.entries(verdicts)) {
       expect(cases.map((c) => c.id), id).toContain(id);
       const found = data.openings.filter((o) => o.name.toLowerCase().includes(name));
