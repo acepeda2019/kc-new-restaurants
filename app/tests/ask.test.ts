@@ -107,6 +107,15 @@ describe("what a search sends Claude", () => {
     });
   });
 
+  it("locks every search to one place when asked from its map card, whatever the filters", () => {
+    const r = JSON.parse(runFindOpenings({ ...ANY, city: "Nowhere", name: "different spelling" }, {
+      openings: OPENINGS, openingSoon: [], tried: [], placeId: "C3",
+    }));
+    expect(r.count).toBe(1);
+    expect(r.places.map((p: { id: string }) => p.id)).toEqual(["C3"]);
+    expect(r.places[0]).toHaveProperty("visits");
+  });
+
   it("flags tried places instead of hiding them", () => {
     const rows = search(OPENINGS, { tried: ["C3"] }).places;
     expect(rows.find((r: { id: string }) => r.id === "C3").tried).toBe(true);

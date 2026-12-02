@@ -42,7 +42,7 @@ describe("askRecord", () => {
 
   it("marks a question with no answer as failed, and stores no location when none was shared", () => {
     expect(askRecord({ now: NOW, visitor: "v1", question: "hi", stats: null, summary: null, picks: [] }))
-      .toMatchObject({ outcome: "failed", near: null, calls: 0, cost_usd: 0 });
+      .toMatchObject({ outcome: "failed", near: null, place_id: null, calls: 0, cost_usd: 0 });
   });
 });
 

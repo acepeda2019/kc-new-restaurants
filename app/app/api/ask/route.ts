@@ -19,20 +19,25 @@ const MAX_TRIED_IDS = 1000;
 const OUT_OF_QUESTIONS = "Out of questions for today. The map and lists still work.";
 const UNAVAILABLE = "Couldn't get an answer right now. Try again later.";
 
-type AskBody = { question: string; here?: LatLon; tried: string[] };
+/** `place_id`: asked from that place's map card; every search is locked to it. */
+type AskBody = { question: string; here?: LatLon; tried: string[]; placeId?: string };
 
 const reply = (status: number, message: string) => NextResponse.json({ message }, { status });
 
 function parseBody(body: unknown): AskBody | null {
   if (!body || typeof body !== "object") return null;
-  const { question, here, tried = [] } = body as Record<string, unknown>;
+  const { question, here, tried = [], place_id } = body as Record<string, unknown>;
   if (typeof question !== "string" || !question.trim() || question.length > MAX_QUESTION_CHARS) return null;
   if (!Array.isArray(tried) || tried.length > MAX_TRIED_IDS || !tried.every((id) => typeof id === "string")) return null;
-  if (here === undefined) return { question, tried };
+  if (place_id !== undefined && (typeof place_id !== "string" || !getOpenings().some((o) => o.restaurant_id === place_id))) {
+    return null; // only a place in today's list
+  }
+  const placeId = place_id as string | undefined;
+  if (here === undefined) return { question, tried, ...(placeId ? { placeId } : {}) };
   const { lat, lon } = (here ?? {}) as Record<string, unknown>;
   if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
-  return { question, here: { lat, lon }, tried };
+  return { question, here: { lat, lon }, tried, ...(placeId ? { placeId } : {}) };
 }
 
 /** Most specific first; a fixed name survives minification, unlike constructor.name. */
@@ -98,12 +103,14 @@ export async function POST(request: NextRequest) {
   try {
     const client = new Anthropic({ apiKey, timeout: 20_000, maxRetries: 0 });
     const params = buildRequest(body.question, { here: body.here, today: pacificDate(new Date()) });
-    const search = { openings: getOpenings(), openingSoon: getOpeningSoon(), here: body.here, tried: body.tried };
+    const search = {
+      openings: getOpenings(), openingSoon: getOpeningSoon(), here: body.here, tried: body.tried, placeId: body.placeId,
+    };
     const raw = await answer(client, params, (input) => runFindOpenings(input, search));
     const picks = resolvePicks(raw.picks, getOpenings(), getOpeningSoon());
     console.info("ask answered", statsLine(raw.stats, { written: raw.picks.length, shown: picks.length }));
     await keep(redis, askRecord({
-      now: new Date(), visitor, question: body.question, here: body.here, stats: raw.stats,
+      now: new Date(), visitor, question: body.question, here: body.here, placeId: body.placeId, stats: raw.stats,
       summary: raw.summary, picks: picks.map((p) => p.name),
     }));
     // Guardrail 5: an answer built from the labelled sample says so.
@@ -112,7 +119,8 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     logFailure(err);
     await keep(redis, askRecord({
-      now: new Date(), visitor, question: body.question, here: body.here, stats: null, summary: null, picks: [],
+      now: new Date(), visitor, question: body.question, here: body.here, placeId: body.placeId, stats: null,
+      summary: null, picks: [],
     }));
     return reply(503, UNAVAILABLE);
   }

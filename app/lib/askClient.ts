@@ -11,7 +11,8 @@ export const MAX_QUESTION_CHARS = 500;
 
 /** Example questions shown as chips under the bar (from the design mockup). */
 
-export type AskInput = { question: string; here?: LatLon; tried: Set<string> };
+/** `placeId`: asked from that place's map card, so the server locks every search to it. */
+export type AskInput = { question: string; here?: LatLon; tried: Set<string>; placeId?: string };
 export type AskResult =
   | { ok: true; answer: string; picks: AnswerPick[]; left: number }
   | { ok: false; message: string; outOfQuestions?: true };
@@ -25,7 +26,12 @@ export async function askQuestion(input: AskInput, fetchFn: typeof fetch = fetch
     return { ok: false, message: `Keep it under ${MAX_QUESTION_CHARS} characters.` };
   }
 
-  const body = { question, ...(input.here ? { here: input.here } : {}), tried: [...input.tried] };
+  const body = {
+    question,
+    ...(input.here ? { here: input.here } : {}),
+    tried: [...input.tried],
+    ...(input.placeId ? { place_id: input.placeId } : {}),
+  };
   let res: Response;
   let data: { answer?: unknown; picks?: unknown; left?: unknown; message?: unknown };
   try {

@@ -248,12 +248,25 @@ function readResult(resultJson: string): { ids: string[]; count: number; opening
   }
 }
 
-/** Runs the search Claude asked for over every place; returns its JSON (escaped by `answer`). */
+/** Filters that match every place, for a search locked to one place. */
+const ANY_PLACE: FindInput = {
+  name: null, city: null, cuisine: null, category: null, first_inspected_since: null,
+  latest_unsatisfactory: false, include_opening_soon: false,
+};
+
+/**
+ * Runs the search Claude asked for over every place; returns its JSON (escaped by `answer`).
+ * With `placeId` (a question asked from that place's map card) every search finds exactly that
+ * place, whatever filters Claude chose, so a name spelled differently can't miss it.
+ */
 export function runFindOpenings(
   input: unknown,
-  data: { openings: Opening[]; openingSoon: OpeningSoon[]; here?: LatLon; tried: string[] },
+  data: { openings: Opening[]; openingSoon: OpeningSoon[]; here?: LatLon; tried: string[]; placeId?: string },
 ): string {
-  return JSON.stringify(findOpenings(input as FindInput, { ...data, tried: new Set(data.tried), toRow: forModel }));
+  const locked = data.placeId !== undefined;
+  const openings = locked ? data.openings.filter((o) => o.restaurant_id === data.placeId) : data.openings;
+  const filters = locked ? ANY_PLACE : (input as FindInput);
+  return JSON.stringify(findOpenings(filters, { ...data, openings, tried: new Set(data.tried), toRow: forModel }));
 }
 
 /**
