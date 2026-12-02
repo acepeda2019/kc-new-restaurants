@@ -1,15 +1,15 @@
 {
- "built_at": "2026-11-20 08:06:42.916467-08",
+ "built_at": "2026-12-01 22:25:16.128884-08",
  "pulled_on": "2026-11-17",
- "opened_last_30_days": 10,
+ "opened_last_30_days": 11,
  "opened_prior_30_days": 2,
  "opened_last_7_days": 4,
- "opened_last_180_days": 14,
- "clean_first_inspection_count": 7,
+ "opened_last_180_days": 15,
+ "clean_first_inspection_count": 8,
  "by_city": [
   {
    "city": "SEATTLE",
-   "openings": 7
+   "openings": 8
   },
   {
    "city": "REDMOND",
@@ -36,5 +36,5 @@
    "openings": 1
   }
  ],
- "pending_review_count": 2
+ "pending_review_count": 1
 }

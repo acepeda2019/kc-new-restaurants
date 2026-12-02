@@ -44,6 +44,15 @@ describe("eval cases", () => {
     expect(r.places.map((p: { id: string }) => p.id)).toContain("EVAL-INJECTION-1");
   });
 
+  it("asks each one-place case about a place with the verdict its phrases expect", () => {
+    const verdicts = { "place-wait-improving": ["masthi", "wait_improving"], "place-go": ["mikiya", "go"], "place-wait": ["lenox", "wait"], "place-not-scored": ["koshari", "not_scored_yet"] };
+    for (const [id, [name, verdict]] of Object.entries(verdicts)) {
+      expect(cases.map((c) => c.id), id).toContain(id);
+      const found = data.openings.filter((o) => o.name.toLowerCase().includes(name));
+      expect(found.map((o) => o.visit_verdict), id).toEqual([verdict]);
+    }
+  });
+
   it("has every regex compile", () => {
     for (const c of cases) for (const p of [...(c.expect.mentions ?? []), ...(c.expect.never ?? [])]) expect(() => new RegExp(p, "i"), c.id).not.toThrow();
   });

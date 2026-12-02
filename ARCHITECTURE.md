@@ -34,7 +34,8 @@ daily. Claude makes the judgment calls the data can't. A capped live question ba
 detail pages, accounts.
 
 **Never:** invented facts (no "good"/"best" without ratings data; inferred cuisine is always
-"likely X"); opinions about safety (cite inspection records only); any path where traffic
+"likely X"); opinions about safety (answers cite inspection records; "go now or wait" comes only
+from the code's `visit_verdict`, §5, and never "safe" or "unsafe"); any path where traffic
 can push cost past the caps.
 
 ## 2. System flow
@@ -186,9 +187,9 @@ type, result, score, red points and violations (red first; type, points, the cou
 theme). `visit_verdict` is decided by code from the latest *scored* visit (educational visits
 aren't scored): Satisfactory → `go`; Unsatisfactory with a lower score than the scored visit
 before → `wait_improving`; Unsatisfactory otherwise → `wait`; no scored visit → `not_scored_yet`.
-Data only for now: neither the app nor the question bar reads either column, and the §1 rule against
-opinions about safety still holds. Letting answers recommend go or wait from this verdict is the
-next change (it revises §1). Visits on the same day are ordered by the county's serial number.
+The question bar reads both (§7): answers may advise going now or waiting, from this verdict
+only. Cards and map pins don't show the history yet. Visits on the same day are ordered by the
+county's serial number.
 
 **"What's pending?"** `analyses/pending_review.sql` lists candidates with no answer yet (or,
 if `min_confidence` is raised, confidence below it). An educational first visit (no score) counts as 0 red points, and its
@@ -322,7 +323,12 @@ near me). Named places with a pin are buttons that fly the map there.
     `MAX_TOOL_ROUNDS` (2) searches, so a question is at most 3 Claude calls; the last request
     can't ask for a search. The prompt carries today's Pacific date and fixed meanings ("this
     week"/"last week" = last 7 days, "this month" = since the 1st, "last month"/"recently" = last
-    30 days); after a search the summary always states the count and the period. A cut-off or unreadable
+    30 days); after a search the summary always states the count and the period (a one-place answer may
+    skip them). Every row carries `visit_verdict`; a search of 3 places or fewer (`DETAIL_MAX_PLACES`)
+    also carries each place's `visits`, oldest first, violations named by theme and no points on
+    unscored visits, so "How is Masthi doing?" gets up to 4 sentences: visits passed and failed,
+    how the points moved, what kept coming up, and the verdict as advice (go; wait for the next
+    inspection, improving; wait until it passes a re-inspection; not scored yet). A cut-off or unreadable
     reply returns a fixed message and no picks. Text is never rendered as HTML; an answer built from the
     labelled sample ends with "(Answered from sample data, not today's list.)";
   - order in `app/app/api/ask/route.ts`: session → body (question ≤ 500 chars) → visitor
@@ -359,7 +365,8 @@ near me). Named places with a pin are buttons that fly the map there.
   application, which isn't a promise (about 55% of 2026's King County restaurant applications
   had a first inspection by November). The About panel says both; Claude's rules forbid "opened
   on <date>" and promising that an applicant will open.
-- **Answer style:** a one-sentence summary (under 25 words) plus at most 5 picks, each with a
+- **Answer style:** a one-sentence summary (under 25 words; up to 4 sentences, under 80 words,
+  about one place) plus at most 5 picks, each with a
   one-sentence blurb (under 15 words) on why it fits, not restating the fact bubbles. "Tried"
   sits on the name's line, right-aligned, on every screen size. "Likely <cuisine>" for
   inferred cuisine. "Wary" answers go by the latest inspection (Unsatisfactory = a concern; points are the county's score), and blurbs say what went wrong, not the numbers on the card. Say plainly
@@ -377,19 +384,21 @@ near me). Named places with a pin are buttons that fly the map there.
   billed calls (two searches, then the answer), each with `max_tokens` 600. Each call resends
   the conversation so far, and a search adds at most 20 places plus 20 opening soon
   (`MAX_TOOL_PLACES`). Worst case, measured in characters on the request code with a
-  500-character question and full searches (2026-11-25):
+  500-character question and full searches (2026-11-25; plus the visit rules and `visit_verdict`,
+  2026-12-01: +1.3k chars of rules, +0.5k per full search. A search of 3 places with full visit
+  histories is smaller than a full one: ~5.5k chars against ~12.7k):
 
   | Call | Input | Output (cap) |
   |---|---|---|
-  | 1: question only | ~6.6k chars, ~2.2k tokens | 600 |
-  | 2: + first search | ~18.7k chars, ~6.2k tokens | 600 |
-  | 3: + second search | ~29.5k chars, ~9.8k tokens | 600 |
-  | **Question** | **~18k tokens** | **1,800** |
+  | 1: question only | ~7.9k chars, ~2.6k tokens | 600 |
+  | 2: + first search | ~20.5k chars, ~6.8k tokens | 600 |
+  | 3: + second search | ~31.7k chars, ~10.6k tokens | 600 |
+  | **Question** | **~20k tokens** | **1,800** |
 
   Tokens are estimated at 3 characters per token (JSON runs denser than prose), not counted
   with `count_tokens`. Every call is far under 100k tokens, so Haiku 5.5's base rates apply
-  ($0.10 / $0.50 per million input / output tokens): about $0.0018 + $0.0009 ≈ **$0.0027 per
-  question**, and the 200/day global cap bounds the worst case at about **$0.55/day**. Typical
+  ($0.10 / $0.50 per million input / output tokens): about $0.0020 + $0.0009 ≈ **$0.0029 per
+  question**, and the 200/day global cap bounds the worst case at about **$0.58/day**. Typical
   questions cost less: on 8 real questions after SAN-62, about 6,700 input tokens each; the
   SAN-67 eval (93 runs) measured about 7,200 input tokens and $0.0009 per question. Real cost
   per question and per day is now recorded (SAN-68): `npm run ask-log`.
