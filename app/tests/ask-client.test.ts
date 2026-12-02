@@ -32,6 +32,13 @@ describe("askQuestion", () => {
     expect(body).toEqual({ question: "hi", tried: [] });
   });
 
+  it("sends the place id when asked from a map card", async () => {
+    const fetchFn = fakeFetch(200, { answer: "Ok.", picks: [], left: 3 });
+    await askQuestion({ question: "How is KOSHARI doing?", tried: new Set(), placeId: "PFE-PR-503883" }, fetchFn);
+    const body = JSON.parse(String((fetchFn.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body).toEqual({ question: "How is KOSHARI doing?", tried: [], place_id: "PFE-PR-503883" });
+  });
+
   it("refuses an empty or too-long question without calling the server", async () => {
     const fetchFn = fakeFetch(200, {});
     expect(await askQuestion({ question: "   ", tried: new Set() }, fetchFn)).toEqual({

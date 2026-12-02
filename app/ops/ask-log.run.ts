@@ -40,7 +40,7 @@ it("question-bar usage", { timeout: 60_000 }, async () => {
     for (const r of records) {
       const where = r.near ? ` near ${r.near.lat},${r.near.lon}` : "";
       const found = r.searches.map((x) => x.count).join("+") || "no search";
-      lines.push(`* ${summary.date} ${r.at.slice(11, 16)}Z visitor ${r.visitor.slice(0, 8)}${where}: ${JSON.stringify(r.question)} (${r.outcome}, found ${found})`);
+      lines.push(`* ${summary.date} ${r.at.slice(11, 16)}Z visitor ${r.visitor.slice(0, 8)}${where}: ${JSON.stringify(r.question)}${r.place_id ? " from its map card" : ""} (${r.outcome}, found ${found})`);
     }
   }
   console.log(`\n${lines.join("\n")}\n`);

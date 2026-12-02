@@ -28,6 +28,8 @@ export type AskRecord = {
   question: string;
   /** Rounded to 2 decimals (about 1 km); null when the visitor didn't share a location. */
   near: LatLon | null;
+  /** The place whose map card asked the question (every search locked to it); null from the question bar. */
+  place_id: string | null;
   outcome: "answered" | "failed";
   summary: string | null;
   searches: { filters: unknown; count: number; opening_soon_count: number }[];
@@ -47,6 +49,7 @@ export function askRecord(input: {
   visitor: string;
   question: string;
   here?: LatLon;
+  placeId?: string;
   stats: AnswerStats | null;
   summary: string | null;
   picks: string[];
@@ -59,6 +62,7 @@ export function askRecord(input: {
     visitor: input.visitor,
     question: input.question,
     near: input.here ? { lat: round2(input.here.lat), lon: round2(input.here.lon) } : null,
+    place_id: input.placeId ?? null,
     outcome: s ? "answered" : "failed",
     summary: input.summary,
     searches: (s?.searches ?? []).map((x) => ({ filters: x.filters, count: x.count, opening_soon_count: x.openingSoonCount })),

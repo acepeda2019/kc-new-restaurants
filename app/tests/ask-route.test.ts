@@ -132,11 +132,27 @@ describe("POST /api/ask", () => {
     ["a non-finite location", { question: "hi", here: { lat: "47", lon: -122 } }],
     ["a non-array tried", { question: "hi", tried: "X" }],
     ["1001 tried ids", { question: "hi", tried: Array.from({ length: 1001 }, (_, i) => `id${i}`) }],
+    ["a place id not in today's list", { question: "hi", place_id: "NOT-A-PLACE" }],
+    ["a non-string place id", { question: "hi", place_id: 7 }],
   ])("returns 400 for %s, before counting or calling Claude", async (_label, body) => {
     const res = await ask(body);
     expect(res.status).toBe(400);
     expect(fakes.checkAndCount).not.toHaveBeenCalled();
     expect(fakes.create).not.toHaveBeenCalled();
+  });
+
+  it("locks the search to the place a map card asked about, and logs it", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const ANY = { name: null, city: null, cuisine: null, category: null, first_inspected_since: null, latest_unsatisfactory: false, include_opening_soon: false };
+    fakes.create
+      .mockResolvedValueOnce({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ summary: "", picks: [], search: { ...ANY, name: "Koshari Cafe" } }) }] })
+      .mockResolvedValueOnce({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ summary: "Not scored yet.", picks: [] }) }] });
+    const res = await ask({ question: "How is KOSHARI doing?", place_id: "PFE-PR-503883" });
+    expect(res.status).toBe(200);
+    const results = String(fakes.create.mock.calls[1][0].messages.at(-1).content);
+    expect(results).toContain('"count":1');
+    expect(results).toContain("PFE-PR-503883");
+    expect(JSON.parse(fakes.pushed[0])).toMatchObject({ place_id: "PFE-PR-503883", outcome: "answered" });
   });
 
   it("accepts a 500-char question", async () => {
