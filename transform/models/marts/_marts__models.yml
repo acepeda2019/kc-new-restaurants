@@ -45,6 +45,23 @@ models:
         data_tests:
           - expression_is_true:
               arguments: {expression: "latest_inspection_score is null or latest_inspection_score >= latest_red_points"}
+      - name: inspections
+        description: "Every county visit to the place, oldest first: date, type, result, score (red + blue points, as on the county's site), red_points, and violations (red first), each with its type, points, the county's description and a plain theme from seeds/violation_themes.csv (null for a code the seed doesn't know yet)."
+        data_tests:
+          - expression_is_true:
+              arguments: {expression: "len(inspections) >= 1"}
+          - expression_is_true:
+              arguments: {expression: "inspections[1].date = first_inspection_date and inspections[len(inspections)].date = latest_inspection_date"}
+      - name: visit_verdict
+        description: "Go or wait, decided by code from the latest scored visit (educational visits aren't scored): go (Satisfactory), wait_improving (Unsatisfactory, with a lower score than the scored visit before), wait (Unsatisfactory otherwise), not_scored_yet (no scored visit). Answers word it; they never decide it."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [go, wait_improving, wait, not_scored_yet]}
+          - expression_is_true:
+              arguments: {expression: "(visit_verdict = 'not_scored_yet') = (len(list_filter(inspections, lambda v: v.type <> 'Educational Inspection' and v.result in ('Satisfactory', 'Unsatisfactory'))) = 0)"}
+          - expression_is_true:
+              arguments: {expression: "visit_verdict <> 'go' or latest_inspection_result <> 'Unsatisfactory'"}
 
   - name: mart_metrics
     description: "Grain: one row. Headline numbers for the app and the review backlog."

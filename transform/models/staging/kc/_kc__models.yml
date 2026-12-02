@@ -17,6 +17,8 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: [RED, BLUE]}
+      - name: violation_code
+        description: The county's four-digit violation code, the start of violation_description ("1600 - Proper cooling procedure" → 1600). Null on rows with no violation. Joins seeds/violation_themes.csv.
 
   - name: stg_kc__inspections
     description: "Grain: one row per inspection (inspection_serial_num) in the latest KC pull. Inspection-level columns are grouped on, so a source inconsistency within one inspection fails the unique test."

@@ -170,7 +170,7 @@ and no distance.
 | `int_establishments` | KC business | first/latest inspection, address key, coordinates, rule category, venue flag, businesses at the address |
 | `int_candidates` | KC business | rule-filtered businesses inside the 180-day window (input to Claude) |
 | `int_classified_candidates` | KC business | each candidate's decision (override wins, else Claude) and `review_status`: accepted, rejected or pending |
-| `mart_new_openings` | restaurant | the app table: accepted openings, score, rank, one-line "why it's here", up to 5 red violations |
+| `mart_new_openings` | restaurant | the app table: accepted openings, score, rank, one-line "why it's here", up to 5 red violations, every visit (`inspections`) and the go-or-wait `visit_verdict` |
 | `mart_metrics` | one row | opened in the last 30 days (and the 30 before), last 7 days, last 180 days, clean first inspections, top 10 cities, pending-review count |
 
 **Identity:** `restaurant_id` = KC `business_id`. Cross-source identity (an ID map, merges,
@@ -178,7 +178,15 @@ splits) waits for "Opening soon".
 
 **Seeds:** `classification_rules.csv`, `venue_exclusions.csv`,
 `classification_overrides.csv` (empty until the owner decides a case), `score_params.csv`
-(weights, window, `min_confidence`).
+(weights, window, `min_confidence`), `violation_themes.csv` (each KC violation code → a plain
+theme such as "cooling" or "pests or open entry"; an unknown code warns).
+
+**Inspection history (SAN-72):** `inspections` lists every county visit, oldest first, with its
+type, result, score, red points and violations (red first; type, points, the county's text and
+theme). `visit_verdict` is decided by code from the latest *scored* visit (educational visits
+aren't scored): Satisfactory → `go`; Unsatisfactory with a lower score than the scored visit
+before → `wait_improving`; Unsatisfactory otherwise → `wait`; no scored visit → `not_scored_yet`.
+Claude may word the verdict, never decide it. Not used by the app yet (SAN-72 is the data only).
 
 **"What's pending?"** `analyses/pending_review.sql` lists candidates with no answer yet (or,
 if `min_confidence` is raised, confidence below it). An educational first visit (no score) counts as 0 red points, and its
@@ -188,7 +196,9 @@ if `min_confidence` is raised, confidence below it). An educational first visit 
 the YAML. No `ownership_transfer` or excluded category in `mart_new_openings`.
 `replaces_name` is present exactly for `new_concept`. `confidence` is in [0, 1]. Coordinates are
 present unless the row is a food truck or its geocode didn't match. Requested geocode keys
-match the dbt key. Source freshness.
+match the dbt key. Source freshness. Every opening has at least one visit, its first and last
+visits match the first and latest inspection dates, and `not_scored_yet` exactly when no
+visit was scored.
 
 ## 6. Ranking
 
