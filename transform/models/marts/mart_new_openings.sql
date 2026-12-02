@@ -39,7 +39,7 @@ visit_violations as (
     group by violations.inspection_serial_num
 ),
 
-inspection_history as (
+visit_history as (
     select
         inspections.business_id,
         list(
@@ -47,8 +47,10 @@ inspection_history as (
              'result': inspections.inspection_result, 'score': inspections.inspection_score,
              'red_points': inspections.red_points,
              'violations': coalesce(visit_violations.violations, [])}
+            -- Same-day visits by serial: the county numbers them in visit order, all one width
+            -- today (PFE-RT-<digits>-<year>), so text order is visit order.
             order by inspections.inspection_date, inspections.inspection_serial_num
-        ) as inspections
+        ) as inspection_history
     from inspections
     left join visit_violations using (inspection_serial_num)
     where inspections.business_id in (select business_id from candidates)
@@ -143,7 +145,7 @@ select
     final.latest_inspection_score,
     final.latest_red_points,
     coalesce(red_violations.red_violations, [])                 as red_violations,
-    inspection_history.inspections,
+    visit_history.inspection_history,
     coalesce(verdicts.visit_verdict, 'not_scored_yet')          as visit_verdict,
     round(final.freshness, 3)                                   as freshness,
     round(final.safety, 3)                                      as safety,
@@ -166,5 +168,5 @@ select
     final.reason                                                as classification_reason
 from final
 left join red_violations using (business_id)
-left join inspection_history using (business_id)
+left join visit_history using (business_id)
 left join verdicts using (business_id)

@@ -163,14 +163,14 @@ and no distance.
 
 | Model | Grain | Purpose |
 |---|---|---|
-| `stg_kc__inspection_violations` | violation | rename/cast raw KC rows |
+| `stg_kc__inspection_violations` | violation | rename/cast raw KC rows, plus `violation_code` parsed from the description ("1600 - …" → 1600) |
 | `stg_kc__inspections` | inspection | violations deduped to inspections |
 | `stg_census__geocodes` | geocode key | lat/long + match status |
 | `stg_claude__classifications` | KC business | latest Claude classification |
 | `int_establishments` | KC business | first/latest inspection, address key, coordinates, rule category, venue flag, businesses at the address |
 | `int_candidates` | KC business | rule-filtered businesses inside the 180-day window (input to Claude) |
 | `int_classified_candidates` | KC business | each candidate's decision (override wins, else Claude) and `review_status`: accepted, rejected or pending |
-| `mart_new_openings` | restaurant | the app table: accepted openings, score, rank, one-line "why it's here", up to 5 red violations, every visit (`inspections`) and the go-or-wait `visit_verdict` |
+| `mart_new_openings` | restaurant | the app table: accepted openings, score, rank, one-line "why it's here", up to 5 red violations, every visit (`inspection_history`) and the go-or-wait `visit_verdict` |
 | `mart_metrics` | one row | opened in the last 30 days (and the 30 before), last 7 days, last 180 days, clean first inspections, top 10 cities, pending-review count |
 
 **Identity:** `restaurant_id` = KC `business_id`. Cross-source identity (an ID map, merges,
@@ -179,14 +179,16 @@ splits) waits for "Opening soon".
 **Seeds:** `classification_rules.csv`, `venue_exclusions.csv`,
 `classification_overrides.csv` (empty until the owner decides a case), `score_params.csv`
 (weights, window, `min_confidence`), `violation_themes.csv` (each KC violation code → a plain
-theme such as "cooling" or "pests or open entry"; an unknown code warns).
+theme such as "cooling", "plumbing and sewage" or "pests or open entry"; an unknown code warns).
 
-**Inspection history (SAN-72):** `inspections` lists every county visit, oldest first, with its
+**Inspection history (SAN-72):** `inspection_history` lists every county visit, oldest first, with its
 type, result, score, red points and violations (red first; type, points, the county's text and
 theme). `visit_verdict` is decided by code from the latest *scored* visit (educational visits
 aren't scored): Satisfactory → `go`; Unsatisfactory with a lower score than the scored visit
 before → `wait_improving`; Unsatisfactory otherwise → `wait`; no scored visit → `not_scored_yet`.
-Claude may word the verdict, never decide it. Not used by the app yet (SAN-72 is the data only).
+Data only for now: neither the app nor the question bar reads either column, and the §1 rule against
+opinions about safety still holds. Letting answers recommend go or wait from this verdict is the
+next change (it revises §1). Visits on the same day are ordered by the county's serial number.
 
 **"What's pending?"** `analyses/pending_review.sql` lists candidates with no answer yet (or,
 if `min_confidence` is raised, confidence below it). An educational first visit (no score) counts as 0 red points, and its
