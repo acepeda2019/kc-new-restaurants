@@ -188,8 +188,9 @@ theme). `visit_verdict` is decided by code from the latest *scored* visit (educa
 aren't scored): Satisfactory → `go`; Unsatisfactory with a lower score than the scored visit
 before → `wait_improving`; Unsatisfactory otherwise → `wait`; no scored visit → `not_scored_yet`.
 The question bar reads both (§7): answers may advise going now or waiting, from this verdict
-only. Cards and map pins don't show the history yet. Visits on the same day are ordered by the
-county's serial number.
+only. Answer cards show the visits as a timeline (§7); map pins don't yet. The page sends the
+browser every visit without its violations (`forBrowser` in `lib/data.ts`); only `/api/ask`
+reads those. Visits on the same day are ordered by the county's serial number.
 
 **"What's pending?"** `analyses/pending_review.sql` lists candidates with no answer yet (or,
 if `min_confidence` is raised, confidence below it). An educational first visit (no score) counts as 0 red points, and its
@@ -355,7 +356,9 @@ near me). Named places with a pin are buttons that fly the map there.
   likely cuisine, "first inspected <date>" when a later inspection exists (opening dates aren't
   in the data) or "licence applied <date>" for Opening soon, the **latest** inspection as the county shows it,
   e.g. "Unsatisfactory · 30 pts · Jun 16" (`latestInspection`: its verdict, its score = red +
-  blue points, the date; never the first inspection), distance), Claude's blurb on why it fits,
+  blue points, the date; never the first inspection), distance), with two visits or more a
+  timeline of them (`timelineDots` → `VisitTimeline`: the latest 5, oldest first, date above
+  each dot and points below; lime passed, orange failed, hollow not scored; "+N earlier"), Claude's blurb on why it fits,
   and "Tried" for
   open places. Facts never come from Claude; an educational first visit is sent with no red
   points so it can't be called clean. The picks take over the numbered map pins (card order) until the next question;

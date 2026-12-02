@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Opening, OpeningSoon } from "@/lib/data";
 import {
   addressLine, categoryTag, formatDistance, formatPlainDate, latestInspection, likelyCuisine, openingFacts, openingSoonFacts,
-  placeLabel,
+  placeLabel, timelineDots,
 } from "@/lib/format";
 
 describe("formatPlainDate", () => {
@@ -146,5 +146,40 @@ describe("answer-card facts", () => {
       { label: "licence applied Nov 4", tone: "soon" },
       { label: "full-bar restaurant", tone: "plain" },
     ]);
+  });
+});
+
+describe("timelineDots", () => {
+  const visit = (date: string, type: string, result: string, score: number) =>
+    ({ date, type, result, score, red_points: 0, violations: [] });
+  const ROUTINE = "Routine Inspection/Field Review";
+
+  it("is null with fewer than two visits", () => {
+    expect(timelineDots([])).toBeNull();
+    expect(timelineDots([visit("2026-10-20", ROUTINE, "Satisfactory", 0)])).toBeNull();
+  });
+
+  it("shows each visit's date and points, coloured by result, with no points when unscored", () => {
+    expect(timelineDots([
+      visit("2026-10-14", "Educational Inspection", "Complete", 0),
+      visit("2026-10-23", ROUTINE, "Unsatisfactory", 81),
+      visit("2026-11-05", "Return Inspection", "Complete", 0),
+      visit("2026-11-17", "Return Inspection", "Satisfactory", 0),
+    ])).toEqual({
+      dots: [
+        { date: "Oct 14", points: "–", tone: "plain", label: "Oct 14: educational visit, not scored" },
+        { date: "Oct 23", points: "81", tone: "warn", label: "Oct 23: Unsatisfactory, 81 points" },
+        { date: "Nov 5", points: "–", tone: "plain", label: "Nov 5: visit, not scored" },
+        { date: "Nov 17", points: "0", tone: "good", label: "Nov 17: Satisfactory, 0 points" },
+      ],
+      earlier: 0,
+    });
+  });
+
+  it("keeps the latest five and counts the rest as earlier", () => {
+    const seven = [1, 2, 3, 4, 5, 6, 7].map((d) => visit(`2026-11-0${d}`, ROUTINE, "Unsatisfactory", d * 10));
+    const t = timelineDots(seven)!;
+    expect(t.earlier).toBe(2);
+    expect(t.dots.map((d) => d.date)).toEqual(["Nov 3", "Nov 4", "Nov 5", "Nov 6", "Nov 7"]);
   });
 });

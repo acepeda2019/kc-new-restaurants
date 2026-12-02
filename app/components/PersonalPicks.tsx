@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnswerPicks, type PickCard } from "@/components/AnswerPicks";
 import type { AnswerPick } from "@/lib/ask";
-import { addressLine, openingFacts, openingSoonFacts } from "@/lib/format";
+import { addressLine, openingFacts, openingSoonFacts, timelineDots } from "@/lib/format";
 import { AskBar, type LocationStatus } from "@/components/AskBar";
 import { HiddenTried } from "@/components/HiddenTried";
 import { OpeningsMap } from "@/components/OpeningsMap";
@@ -99,7 +99,10 @@ export function PersonalPicks({ openings, metrics, openingSoon, aiBrief }: Props
   const focus = useMemo(() => resolveFocus(focused, openings, openingSoon), [focused, openings, openingSoon]);
   const cardById = useMemo(() => {
     const m = new Map<string, PickCard>(
-      everyPlace.map((o) => [o.restaurant_id, { place: o, where: addressLine(o), facts: openingFacts(o) }]),
+      everyPlace.map((o) => [
+        o.restaurant_id,
+        { place: o, where: addressLine(o), facts: openingFacts(o), timeline: timelineDots(o.inspection_history) },
+      ]),
     );
     for (const s of soon) {
       const place = { name: s.trade_name, category: "restaurant" as const, latitude: s.latitude, longitude: s.longitude };

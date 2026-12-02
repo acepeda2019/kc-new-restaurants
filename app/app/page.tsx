@@ -4,7 +4,7 @@ import { PersonalPicks } from "@/components/PersonalPicks";
 import { aiBriefForBuild } from "@/lib/aiBrief";
 import { VISITOR_DAILY_CAP } from "@/lib/caps";
 import { briefFacts } from "@/lib/brief";
-import { getMetrics, getOpeningSoon, getOpenings, isSampleData } from "@/lib/data";
+import { forBrowser, getMetrics, getOpeningSoon, getOpenings, isSampleData } from "@/lib/data";
 import { formatPlainDate } from "@/lib/format";
 
 // Data is baked in at build time; each daily deploy rebuilds the page.
@@ -50,7 +50,7 @@ export default async function Home() {
 
       <main className="home">
         {/* The full list goes to the browser (ARCHITECTURE.md §6) so location and "Tried it" never leave it. */}
-        <PersonalPicks openings={openings} metrics={metrics} openingSoon={openingSoon} aiBrief={aiBrief} />
+        <PersonalPicks openings={openings.map(forBrowser)} metrics={metrics} openingSoon={openingSoon} aiBrief={aiBrief} />
       </main>
 
       <footer className="bottombar">

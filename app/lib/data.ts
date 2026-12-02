@@ -206,6 +206,15 @@ export function loadData(dataDir: string = path.join(process.cwd(), "data")): Ap
   return { openings, metrics, openingSoon, manifest, isSample };
 }
 
+/**
+ * An opening as the page sends it to the browser: every visit stays (the card timeline needs
+ * its date, result and points) but without its violations, which only /api/ask reads (§7).
+ * About 75 KB less JSON on the 2026-12-01 export (527 places).
+ */
+export function forBrowser(o: Opening): Opening {
+  return { ...o, inspection_history: o.inspection_history.map((v) => ({ ...v, violations: [] })) };
+}
+
 let cached: AppData | undefined;
 function data(): AppData {
   return (cached ??= loadData());

@@ -2,7 +2,7 @@
  * Display formatting for the home page: pure functions, safe on the server or in the
  * browser. Components call these so they stay free of logic.
  */
-import type { Opening, OpeningSoon } from "@/lib/data";
+import type { InspectionVisit, Opening, OpeningSoon } from "@/lib/data";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -138,4 +138,41 @@ export function latestInspection(
   const label = `${o.latest_inspection_result ?? "inspected"}${score} · ${date}`;
   if (o.latest_inspection_result === "Unsatisfactory") return { label, tone: "warn" };
   return { label, tone: o.latest_inspection_score === 0 ? "good" : "plain" };
+}
+
+/** One dot on a card's visit timeline: date above, the county's points below (lower is better). */
+export type TimelineDot = {
+  date: string; // "Oct 23"
+  points: string; // "81", or "–" when the visit wasn't scored
+  tone: "good" | "warn" | "plain"; // passed, failed, not scored
+  /** What a screen reader says for the dot: "Oct 23: Unsatisfactory, 81 points". */
+  label: string;
+};
+
+/** Visits a card's timeline shows; older ones become "+N earlier". */
+export const TIMELINE_MAX_DOTS = 5;
+
+/**
+ * A place's visits as timeline dots, oldest first: the latest TIMELINE_MAX_DOTS, plus how many
+ * earlier ones were left out. Null with fewer than two visits (the inspection bubble says it all).
+ * An educational visit or a "Complete" result isn't scored, so it shows no points.
+ */
+export function timelineDots(history: InspectionVisit[]): { dots: TimelineDot[]; earlier: number } | null {
+  if (history.length < 2) return null;
+  const shown = history.slice(-TIMELINE_MAX_DOTS);
+  const dots = shown.map((v): TimelineDot => {
+    const date = shortDate(v.date);
+    const scored = v.type !== "Educational Inspection" && (v.result === "Satisfactory" || v.result === "Unsatisfactory");
+    if (!scored || v.score === null) {
+      const what = v.type === "Educational Inspection" ? "educational visit" : "visit";
+      return { date, points: "–", tone: "plain", label: `${date}: ${what}, not scored` };
+    }
+    return {
+      date,
+      points: String(v.score),
+      tone: v.result === "Satisfactory" ? "good" : "warn",
+      label: `${date}: ${v.result}, ${v.score} points`,
+    };
+  });
+  return { dots, earlier: history.length - shown.length };
 }
