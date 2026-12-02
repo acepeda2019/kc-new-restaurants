@@ -44,6 +44,12 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run ruff check .
+      # The daily job builds in two passes around Claude classification (daily.yml); the first
+      # pass must work on an empty database, so a test that reaches a model it doesn't select
+      # fails here, not at 6 am (2026-12-01).
+      - name: dbt build, first pass as in the daily job (candidates only)
+        run: |
+          uv run dbt build --profiles-dir . --vars '{raw_root: data/sample/raw}' --select +int_candidates
       - name: dbt build on the checked-in sample (models + tests)
         run: |
           uv run dbt build --profiles-dir . --vars '{raw_root: data/sample/raw}'
