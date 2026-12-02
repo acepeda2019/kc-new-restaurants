@@ -10,8 +10,81 @@ violations as (
     select * from {{ ref('stg_kc__inspection_violations') }}
 ),
 
+inspections as (
+    select * from {{ ref('stg_kc__inspections') }}
+),
+
+themes as (
+    select * from {{ ref('violation_themes') }}
+),
+
 params as (
     select * from {{ ref('score_params') }}
+),
+
+-- Every county visit to each candidate, oldest first, each with its violations (red first)
+-- and their plain theme, so answers can tell how a place has done across visits.
+visit_violations as (
+    select
+        violations.inspection_serial_num,
+        list(
+            {'type': violations.violation_type, 'points': violations.violation_points,
+             'theme': themes.theme, 'description': violations.violation_description}
+            order by violations.violation_type desc, violations.violation_points desc,
+                     violations.violation_description
+        ) as violations
+    from violations
+    left join themes using (violation_code)
+    where violations.violation_description is not null
+    group by violations.inspection_serial_num
+),
+
+visit_history as (
+    select
+        inspections.business_id,
+        list(
+            {'date': inspections.inspection_date, 'type': inspections.inspection_type,
+             'result': inspections.inspection_result, 'score': inspections.inspection_score,
+             'red_points': inspections.red_points,
+             'violations': coalesce(visit_violations.violations, [])}
+            -- Same-day visits by serial: the county numbers them in visit order, all one width
+            -- today (PFE-RT-<digits>-<year>), so text order is visit order.
+            order by inspections.inspection_date, inspections.inspection_serial_num
+        ) as inspection_history
+    from inspections
+    left join visit_violations using (inspection_serial_num)
+    where inspections.business_id in (select business_id from candidates)
+    group by inspections.business_id
+),
+
+-- Go or wait, from the latest scored visit (educational visits aren't scored): Satisfactory →
+-- go; Unsatisfactory with a lower score than the scored visit before → wait_improving;
+-- otherwise wait. No scored visit yet → not_scored_yet (set in the final select).
+scored_visits as (
+    select
+        business_id,
+        inspection_result,
+        inspection_score,
+        row_number() over (
+            partition by business_id order by inspection_date desc, inspection_serial_num desc
+        ) as recency
+    from inspections
+    where inspection_type <> 'Educational Inspection'
+      and inspection_result in ('Satisfactory', 'Unsatisfactory')
+),
+
+verdicts as (
+    select
+        latest.business_id,
+        case
+            when latest.inspection_result = 'Satisfactory' then 'go'
+            when latest.inspection_score < previous.inspection_score then 'wait_improving'
+            else 'wait'
+        end as visit_verdict
+    from scored_visits as latest
+    left join scored_visits as previous
+        on previous.business_id = latest.business_id and previous.recency = 2
+    where latest.recency = 1
 ),
 
 red_violations as (
@@ -72,6 +145,8 @@ select
     final.latest_inspection_score,
     final.latest_red_points,
     coalesce(red_violations.red_violations, [])                 as red_violations,
+    visit_history.inspection_history,
+    coalesce(verdicts.visit_verdict, 'not_scored_yet')          as visit_verdict,
     round(final.freshness, 3)                                   as freshness,
     round(final.safety, 3)                                      as safety,
     final.score,
@@ -93,3 +168,5 @@ select
     final.reason                                                as classification_reason
 from final
 left join red_violations using (business_id)
+left join visit_history using (business_id)
+left join verdicts using (business_id)

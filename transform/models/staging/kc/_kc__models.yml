@@ -17,6 +17,8 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: [RED, BLUE]}
+      - name: violation_code
+        description: The county's four-digit violation code, the start of violation_description ("1600 - Proper cooling procedure" → 1600). Null on rows with no violation. Joins seeds/violation_themes.csv.
 
   - name: stg_kc__inspections
     description: "Grain: one row per inspection (inspection_serial_num) in the latest KC pull. Inspection-level columns are grouped on, so a source inconsistency within one inspection fails the unique test."
@@ -48,3 +50,10 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: ["Routine Inspection/Field Review", "Return Inspection", "Educational Inspection"]}
+      - name: inspection_result
+        description: The county's verdict on the visit. mart_new_openings' visit_verdict reads Satisfactory and Unsatisfactory by name, so a new value warns rather than silently counting as unscored.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Satisfactory, Unsatisfactory, Complete]}
+              config:
+                severity: warn

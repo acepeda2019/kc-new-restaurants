@@ -54,6 +54,15 @@ seeds:
     columns:
       - name: notice_id
         data_tests: [unique, not_null]
+  - name: violation_themes
+    description: "Grain: one row per KC violation code (all 53 in the dataset on 2026-12-01). theme is the plain words answers use for it (\"cooling\", \"handwashing\", \"pests or open entry\"), so the same problem is named the same way on every visit and repeats can be spotted. Unseen codes get no theme and are flagged by the violation_unmapped_codes test."
+    config:
+      column_types: {violation_code: varchar, theme: varchar}
+    columns:
+      - name: violation_code
+        data_tests: [unique, not_null]
+      - name: theme
+        data_tests: [not_null]
   - name: opening_soon_params
     description: "Grain: one row. max_pending_days: a licence application older than this that never matched a KC inspection drops off Opening soon (median licence-to-first-inspection lead time was 164 days; source card)."
     config:

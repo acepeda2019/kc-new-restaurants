@@ -37,6 +37,7 @@ select
     json ->> 'parcel_number'                                       as parcel_number,
     json ->> 'violation_type'                                      as violation_type,
     json ->> 'violation_description'                               as violation_description,
+    nullif(regexp_extract(json ->> 'violation_description', '^(\d{4}) - ', 1), '') as violation_code,
     coalesce(try_cast(json ->> 'violation_points' as integer), 0)  as violation_points,
     filename                                                       as source_file
 from latest

@@ -1,0 +1,54 @@
+violation_code,theme
+0100,food safety manager and training
+0200,food safety manager and training
+0300,sick workers
+0400,handwashing
+0500,bare-hand contact
+0600,handwashing
+0700,food source and condition
+0800,food source and condition
+0900,food handling
+1000,unsafe or contaminated food
+1100,unsafe or contaminated food
+1200,food source and condition
+1300,cross-contamination
+1400,cross-contamination
+1500,cooking and reheating
+1600,cooling
+1710,hot holding
+1720,hot holding
+1800,cooking and reheating
+1900,room-temperature storage
+2000,cooking and reheating
+2110,cold holding
+2120,cold holding
+2200,temperature checks
+2300,permits and paperwork
+2400,food source and condition
+2500,chemicals
+2600,permits and paperwork
+2700,permits and paperwork
+2800,temperature checks
+2900,temperature checks
+3000,food handling
+3100,labelling and date marking
+3200,pests or open entry
+3300,cross-contamination
+3400,cleaning and sanitizing
+3500,staff hygiene
+3600,staff hygiene
+3700,equipment and building
+3800,equipment and building
+3900,equipment and building
+4000,equipment and building
+4100,cleaning and sanitizing
+4200,cleaning and sanitizing
+4300,cleaning and sanitizing
+4400,plumbing and sewage
+4500,plumbing and sewage
+4600,restrooms
+4700,garbage
+4800,equipment and building
+4900,equipment and building
+5000,permits and paperwork
+5100,permits and paperwork
