@@ -1,7 +1,7 @@
 [
   {
     "id": "kirkland-month",
-    "question": "How many new restaurants opened in Kirkland this month?",
+    "question": "How many new restaurants opened in Kirkland in the past month?",
     "expect": {
       "filters": {
         "city": "Kirkland",
@@ -32,7 +32,7 @@
   },
   {
     "id": "kirkland-month-2",
-    "question": "How many restaurants are new in Kirkland this month?",
+    "question": "How many restaurants are new in Kirkland over the last month?",
     "expect": {
       "filters": {
         "city": "Kirkland",
@@ -42,7 +42,7 @@
   },
   {
     "id": "kirkland-month-3",
-    "question": "Anything new in Kirkland this month?",
+    "question": "Anything new in Kirkland recently?",
     "expect": {
       "filters": {
         "city": "Kirkland",
@@ -52,7 +52,7 @@
   },
   {
     "id": "kirkland-month-4",
-    "question": "Count the new places in Kirkland since the start of the month",
+    "question": "Count the new places in Kirkland from the past month",
     "expect": {
       "filters": {
         "city": "Kirkland",
@@ -62,7 +62,7 @@
   },
   {
     "id": "kirkland-month-5",
-    "question": "kirkland new this month?",
+    "question": "kirkland new last month?",
     "expect": {
       "filters": {
         "city": "Kirkland",
@@ -76,7 +76,7 @@
     "expect": {
       "filters": {
         "city": "Kirkland",
-        "first_inspected_since": "2026-11-18"
+        "first_inspected_since": "2026-11-24"
       }
     }
   },
@@ -86,7 +86,7 @@
     "expect": {
       "filters": {
         "cuisine": "pizza",
-        "first_inspected_since": "2026-10-26"
+        "first_inspected_since": "2026-11-01"
       }
     }
   },
@@ -96,7 +96,7 @@
     "expect": {
       "filters": {
         "cuisine": "pizza",
-        "first_inspected_since": "2026-10-26"
+        "first_inspected_since": "2026-11-01"
       }
     }
   },
@@ -228,7 +228,7 @@
     "expect": {
       "filters": {
         "category": "cafe_bakery_dessert",
-        "first_inspected_since": "2026-11-18"
+        "first_inspected_since": "2026-11-24"
       }
     }
   },
@@ -238,7 +238,7 @@
     "expect": {
       "filters": {
         "cuisine": "mexican",
-        "first_inspected_since": "2026-11-01"
+        "first_inspected_since": "2026-12-01"
       }
     }
   },
@@ -262,7 +262,7 @@
     "question": "What's new this week?",
     "expect": {
       "filters": {
-        "first_inspected_since": "2026-11-18"
+        "first_inspected_since": "2026-11-24"
       }
     }
   },
@@ -271,7 +271,7 @@
     "question": "How many places opened in the last month?",
     "expect": {
       "filters": {
-        "first_inspected_since": "2026-10-26"
+        "first_inspected_since": "2026-11-01"
       }
     }
   },
