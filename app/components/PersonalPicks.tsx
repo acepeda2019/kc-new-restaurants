@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnswerPicks, type PickCard } from "@/components/AnswerPicks";
 import type { AnswerPick } from "@/lib/ask";
 import { addressLine, openingFacts, openingSoonFacts, timelineDots } from "@/lib/format";
-import { AskBar, type LocationStatus } from "@/components/AskBar";
+import { AskBar, type AskRequest, type LocationStatus } from "@/components/AskBar";
 import { HiddenTried } from "@/components/HiddenTried";
 import { OpeningsMap } from "@/components/OpeningsMap";
 import { PlaceName } from "@/components/PlaceName";
@@ -54,6 +54,8 @@ export function PersonalPicks({ openings, metrics, openingSoon, aiBrief }: Props
   const [focused, setFocused] = useState<FocusRequest | null>(null);
   // Once the map has failed there is nothing to show places on, so names stop being buttons.
   const [mapFailed, setMapFailed] = useState(false);
+  // A question asked from a map card's name, handed to the question bar.
+  const [askRequest, setAskRequest] = useState<AskRequest | null>(null);
 
   async function locate() {
     if (status === "asking") return; // aria-disabled (not disabled) keeps focus, so ignore clicks here
@@ -128,6 +130,12 @@ export function PersonalPicks({ openings, metrics, openingSoon, aiBrief }: Props
     );
   }
 
+  function askAbout(id: string) {
+    const o = openings.find((x) => x.restaurant_id === id);
+    if (!o) return;
+    setAskRequest((now) => ({ question: `How is ${o.name} doing?`, placeId: id, n: (now?.n ?? 0) + 1 }));
+  }
+
   function mapUnavailable() {
     setMapFailed(true);
     setFocused(null);
@@ -150,10 +158,18 @@ export function PersonalPicks({ openings, metrics, openingSoon, aiBrief }: Props
   // The question bar is the whole interface: brief or answer under it, the map behind it.
   return (
     <>
-      <OpeningsMap pins={pins} focus={focus} onFocus={showFromMap} onUnavailable={mapUnavailable} />
+      <OpeningsMap
+        pins={pins}
+        focus={focus}
+        onFocus={showFromMap}
+        onUnavailable={mapUnavailable}
+        cards={cardById}
+        onAskAbout={askAbout}
+      />
       <div className="panels">
         <AskBar
-          onAsk={(question) => askQuestion({ question, here, tried })}
+          onAsk={(question, placeId) => askQuestion({ question, here, tried, placeId })}
+          request={askRequest}
           introLabel={useAi ? "AI summary" : "Today"}
           intro={briefSentences.map((sentence, i) => (
             <p key={i}>{sentence.map((part, j) => briefPart(part, j))}</p>

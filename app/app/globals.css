@@ -797,6 +797,38 @@ button.link {
   padding: 4px 10px;
 }
 
+/* A pin's popup card (MapCard): name (asks about it), street, facts, visit timeline. */
+.map-card h3 {
+  margin: 0 0 2px;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.map-card .where {
+  margin: 0;
+}
+
+.map-card .facts {
+  margin: 6px 0 2px;
+}
+
+button.map-card-ask {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+button.map-card-ask:hover,
+button.map-card-ask:focus-visible {
+  text-decoration-color: var(--lime);
+}
+
 .map-box .maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .map-box .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
 .map-box .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {

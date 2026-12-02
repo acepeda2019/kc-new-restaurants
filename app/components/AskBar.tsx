@@ -7,14 +7,20 @@
  * API checks the caps before Claude.
  * Answers are plain text, rendered as text (never HTML).
  */
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { AnswerPick } from "@/lib/ask";
 import { MAX_QUESTION_CHARS, type AskResult } from "@/lib/askClient";
 
 export type LocationStatus = "idle" | "asking" | "found" | "unavailable";
 
+/** A question asked from outside the bar (a map card's name); `n` changes on every request. */
+export type AskRequest = { question: string; placeId: string; n: number };
+
 type Props = {
-  onAsk: (question: string) => Promise<AskResult>;
+  /** `placeId`: the question came from that place's map card. */
+  onAsk: (question: string, placeId?: string) => Promise<AskResult>;
+  /** Ask this now, as if typed, e.g. "How is KOSHARI doing?" from the map. */
+  request?: AskRequest | null;
   /** The Today brief, shown as plain text under the bar until the first question. */
   intro: ReactNode;
   /** Its label: "AI summary" when Claude wrote it, else "Today". */
@@ -28,9 +34,10 @@ type Props = {
   children?: ReactNode;
 };
 
-export function AskBar({ onAsk, intro, introLabel, chips, location, onPicks, children }: Props) {
+export function AskBar({ onAsk, request, intro, introLabel, chips, location, onPicks, children }: Props) {
   const [question, setQuestion] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  const section = useRef<HTMLElement>(null);
 
   // Grow with the text (CSS caps it at six lines, then it scrolls), so a long question stays
   // readable after the visitor taps away. Runs on every change, including a chip filling it in.
@@ -44,17 +51,33 @@ export function AskBar({ onAsk, intro, introLabel, chips, location, onPicks, chi
   const [result, setResult] = useState<AskResult | null>(null);
   const [left, setLeft] = useState<number | null>(null);
 
-  async function ask(q: string) {
+  async function ask(q: string, placeId?: string) {
     if (pending) return; // aria-disabled keeps focus on the button, so ignore repeat clicks here
     setPending(true);
     onPicks?.([]);
-    const r = await onAsk(q);
+    const r = await onAsk(q, placeId);
     setResult(r);
     onPicks?.(r.ok ? r.picks : []);
     if (r.ok) setLeft(r.left);
     else if (r.outOfQuestions) setLeft(0);
     setPending(false);
   }
+
+  // A question from a map card: show it in the box and ask it. On phones the bar sits under the
+  // map, so scroll it into view to show the answer coming.
+  const asked = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || asked.current === request.n) return;
+    asked.current = request.n;
+    setQuestion(request.question);
+    void ask(request.question, request.placeId);
+    if (!window.matchMedia("(min-width: 1100px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    }
+    // Runs per request only; `ask` is recreated every render and reads the latest state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -75,7 +98,7 @@ export function AskBar({ onAsk, intro, introLabel, chips, location, onPicks, chi
   }
 
   return (
-    <section aria-label="Ask about new restaurants" className="ask">
+    <section ref={section} aria-label="Ask about new restaurants" className="ask">
       <form className="ask-form" onSubmit={submit}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ask-spark">
