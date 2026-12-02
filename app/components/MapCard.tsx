@@ -19,13 +19,6 @@ export function MapCard({ card, onAsk }: Props) {
         {onAsk ? (
           <button type="button" className="map-card-ask" onClick={onAsk}>
             {card.place.name}
-            <span className="map-card-hint" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
-                strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-              </svg>
-              Ask
-            </span>
             <span className="sr-only">: ask how it is doing</span>
           </button>
         ) : (

@@ -813,10 +813,6 @@ button.link {
 }
 
 button.map-card-ask {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
   min-height: 0;
   padding: 0;
   background: none;
@@ -828,22 +824,9 @@ button.map-card-ask {
   text-underline-offset: 3px;
 }
 
-.map-card-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
-  border: 1px solid rgba(212, 247, 90, 0.4);
-  border-radius: 999px;
-  color: var(--lime);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-button.map-card-ask:hover .map-card-hint,
-button.map-card-ask:focus-visible .map-card-hint {
-  background: rgba(212, 247, 90, 0.12);
+button.map-card-ask:hover,
+button.map-card-ask:focus-visible {
+  text-decoration-color: var(--lime);
 }
 
 .map-box .maplibregl-popup-anchor-top .maplibregl-popup-tip,

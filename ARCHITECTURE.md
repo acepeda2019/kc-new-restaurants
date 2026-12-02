@@ -283,7 +283,7 @@ near me). Named places with a pin are buttons that fly the map there.
   place's name on a card or in the brief flies the map to its pin, opens its popup
   (`MapCard`, rendered by React into the popup so names stay text: name, street and city, the
   same fact bubbles and visit timeline as an answer card; hover shows name · city) and highlights the pin and the card.
-  For an open place the card's name (marked "Ask") asks the question bar "How is <name> doing?" with its
+  For an open place the card's name (underlined) asks the question bar "How is <name> doing?" with its
   `place_id` (§7), and on phones scrolls to the answer; on phones the card opens above its pin
   and the map moves the pin near the bottom of its strip so the card fits; clicking the name again or
   pressing Escape clears it, and clicking a pin highlights its card. A tap counts for the nearest pin within 22px
